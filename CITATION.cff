@@ -13,7 +13,7 @@ keywords:
   - trajectory sensing
   - reinforcement learning
 license: MIT
-repository-code: "https://github.com/REPLACE_WITH_YOUR_USERNAME/REPLACE_WITH_YOUR_REPOSITORY"
+repository-code: "https://github.com/lin22221111/sumo-radar-signal-control-coursework"
 abstract: >-
   Reproducible SUMO single-intersection coursework implementation with
   time-varying demand, trajectory-aware state construction, fixed-time and
