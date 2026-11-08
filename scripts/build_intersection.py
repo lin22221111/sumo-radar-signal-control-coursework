@@ -1,10 +1,8 @@
-"""Build the four-arm SUMO network and a deterministic stage-2 smoke scenario."""
+"""Build the four-arm SUMO network and its signal program."""
 
 from __future__ import annotations
 
 import json
-import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -67,40 +65,6 @@ def make_inputs(config: dict) -> None:
                 "tl": "J",
             })
     write_xml(SCENE / "intersection.con.xml", connections)
-
-    routes = ET.Element("routes")
-    ET.SubElement(routes, "vType", id="passenger", vClass="passenger", accel="2.6", decel="4.5",
-                  sigma="0.5", length="5", minGap="2.5", maxSpeed=str(network["incoming_speed_limit_m_s"]))
-    # One vehicle for every approach × turn, staggered to exercise all 12 links.
-    for i, side in enumerate(APPROACHES):
-        for j, movement in enumerate(("left", "through", "right")):
-            target = network["turn_destination_by_approach"][side][movement]
-            vehicle = ET.SubElement(routes, "vehicle", id=f"{side}_{movement}", type="passenger",
-                                    depart=str(5 + 5 * (3 * i + j)),
-                                    departLane=str(MOVEMENTS.index(movement)), departSpeed="max")
-            ET.SubElement(vehicle, "route", edges=f"{side}_in {target}_out")
-    write_xml(SCENE / "smoke.rou.xml", routes)
-
-    scenario = ET.Element("configuration")
-    inp = ET.SubElement(scenario, "input")
-    ET.SubElement(inp, "net-file", value="intersection.net.xml")
-    ET.SubElement(inp, "route-files", value="smoke.rou.xml")
-    tm = ET.SubElement(scenario, "time")
-    ET.SubElement(tm, "begin", value="0")
-    ET.SubElement(tm, "end", value="500")
-    ET.SubElement(tm, "step-length", value=str(config["simulation"]["step_s"]))
-    write_xml(SCENE / "smoke.sumocfg", scenario)
-
-    standalone = ET.Element("configuration")
-    inp = ET.SubElement(standalone, "input")
-    ET.SubElement(inp, "net-file", value="intersection.net.xml")
-    ET.SubElement(inp, "route-files", value="smoke.rou.xml")
-    tm = ET.SubElement(standalone, "time")
-    ET.SubElement(tm, "begin", value="0")
-    ET.SubElement(tm, "end", value="500")
-    ET.SubElement(tm, "step-length", value=str(config["simulation"]["step_s"]))
-    write_xml(SCENE / "intersection.sumocfg", standalone)
-
 
 def validate_config(config: dict) -> None:
     n = config["network"]

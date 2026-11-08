@@ -2,7 +2,7 @@
 # PyPI or use the Ubuntu installer instead of committing the 148 MB wheel.
 .tools/
 
-# Generated experiment outputs and local previews.
+# Generated experiment outputs.
 results/
 tmp_figs/
 *.pt
@@ -19,6 +19,9 @@ scenario/intersection.auto.net.xml
 .idea/
 sumo_summary.xml
 
-# The Overleaf source and paper figures are useful; this duplicate archive is
-# only a local transfer artifact.
-overleaf_paper/*.zip
+# Paper drafts are kept outside the code repository.
+overleaf_paper/
+
+# Local Python environments.
+.venv/
+.conda/

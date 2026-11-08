@@ -38,4 +38,15 @@ print(f"sumo={home / 'bin' / 'sumo'}")
 print(f"netconvert={home / 'bin' / 'netconvert'}")
 PY
 
-python "$project_root/scripts/check_ubuntu.py"
+python - <<'PY'
+import shutil
+import sumo
+from pathlib import Path
+
+home = Path(sumo.__file__).resolve().parent
+for name in ("sumo", "netconvert"):
+    path = home / "bin" / name
+    if not path.is_file() and shutil.which(name) is None:
+        raise SystemExit(f"Missing SUMO executable: {name}")
+print("SUMO installation: PASS")
+PY
