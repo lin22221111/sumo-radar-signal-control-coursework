@@ -1,0 +1,14 @@
+{
+  "E_right": 3,
+  "E_through": 4,
+  "E_left": 5,
+  "W_right": 9,
+  "W_through": 10,
+  "W_left": 11,
+  "N_right": 0,
+  "N_through": 1,
+  "N_left": 2,
+  "S_right": 6,
+  "S_through": 7,
+  "S_left": 8
+}

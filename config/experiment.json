@@ -1,0 +1,135 @@
+{
+  "spec_version": "1.3",
+  "units": {
+    "time": "s",
+    "distance": "m",
+    "speed": "m/s",
+    "flow": "veh/h"
+  },
+  "simulation": {
+    "step_s": 1,
+    "demand_end_s": 4500,
+    "clearance_max_s": 900,
+    "finish_when_empty": true,
+    "record_interval_s": 1
+  },
+  "network": {
+    "junction_count": 1,
+    "approaches": ["E", "W", "N", "S"],
+    "approach_id_means": "side_of_junction_where_vehicle_enters; not_vehicle_heading",
+    "traffic_driving_side": "right",
+    "incoming_heading_by_approach": {"E": "W", "W": "E", "N": "S", "S": "N"},
+    "turn_destination_by_approach": {
+      "E": {"left": "S", "through": "W", "right": "N"},
+      "W": {"left": "N", "through": "E", "right": "S"},
+      "N": {"left": "E", "through": "S", "right": "W"},
+      "S": {"left": "W", "through": "N", "right": "E"}
+    },
+    "incoming_length_m": 200,
+    "outgoing_length_m": 200,
+    "incoming_lanes_per_approach": 3,
+    "outgoing_lanes_per_approach": 2,
+    "incoming_lane_use_from_left_to_right": [["left"], ["through"], ["right"]],
+    "right_turn_control": "protected_with_through_phase",
+    "incoming_speed_limit_m_s": 13.89,
+    "outgoing_speed_limit_m_s": 13.89,
+    "vehicle_type": "passenger"
+  },
+  "detector": {
+    "type": "idealized_roadside_mmwave",
+    "range_upstream_m": 150,
+    "bin_length_m": 15,
+    "bin_count_per_lane": 10,
+    "observed_fields": ["vehicle_id", "lane_id", "distance_to_stop_line_m", "speed_m_s"],
+    "derived_fields": ["acceleration_m_s2", "stopped_duration_s", "queue_status"],
+    "truth_only_fields": ["sumo_waiting_time_s", "sumo_time_loss_s"],
+    "noise_enabled_primary_experiment": false
+  },
+  "demand": {
+    "update_interval_s": 60,
+    "flow_fluctuation_uniform": [-0.15, 0.15],
+    "arrival_process": "piecewise_constant_poisson",
+    "turn_share_jitter_absolute": 0.03,
+    "approach_share": {"E": 0.30, "W": 0.30, "N": 0.20, "S": 0.20},
+    "stages": [
+      {"name": "low_1", "start_s": 0, "end_s": 900, "total_flow_veh_h": 600, "turn_share": {"left": 0.15, "through": 0.70, "right": 0.15}},
+      {"name": "medium_1", "start_s": 900, "end_s": 1800, "total_flow_veh_h": 1000, "turn_share": {"left": 0.20, "through": 0.65, "right": 0.15}},
+      {"name": "high", "start_s": 1800, "end_s": 2700, "total_flow_veh_h": 1500, "turn_share": {"left": 0.25, "through": 0.60, "right": 0.15}},
+      {"name": "medium_2", "start_s": 2700, "end_s": 3600, "total_flow_veh_h": 1000, "turn_share": {"left": 0.20, "through": 0.65, "right": 0.15}},
+      {"name": "low_2", "start_s": 3600, "end_s": 4500, "total_flow_veh_h": 600, "turn_share": {"left": 0.15, "through": 0.70, "right": 0.15}}
+    ]
+  },
+  "signals": {
+    "phase_order": ["EW_through_right", "EW_left", "NS_through_right", "NS_left"],
+    "decision_interval_s": 5,
+    "min_green_s": 10,
+    "max_green_s": 60,
+    "yellow_s": 3,
+    "all_red_s": 1,
+    "actions": ["hold", "request_next"],
+    "fixed_green_s": [25, 10, 20, 10],
+    "actuated_gap_s": 3,
+    "actuated_extension_s": 5,
+    "actuated_lookback_m": 50
+  },
+  "state": {
+    "spatial_unit": "lane",
+    "lane_order": ["E_left", "E_through", "E_right", "W_left", "W_through", "W_right", "N_left", "N_through", "N_right", "S_left", "S_through", "S_right"],
+    "bin_features": ["vehicle_count", "mean_speed_m_s"],
+    "lane_features": ["vehicle_count", "queue_count", "mean_speed_m_s", "sum_stopped_duration_s"],
+    "signal_features": ["phase_one_hot", "green_elapsed_s"],
+    "empty_bin_mean_speed_m_s": 0,
+    "normalization": "fixed_physical_scales_or_training_split_only",
+    "near_stop_ablation_range_m": 30,
+    "near_stop_ablation_masks_upstream_bins": true,
+    "near_stop_ablation_recomputes_lane_features_within_range": true
+  },
+  "reward": {
+    "interval_s": 5,
+    "queue_speed_threshold_m_s": 0.1,
+    "stop_min_duration_s": 1,
+    "weights": {
+      "new_stopped_vehicle_seconds": 1.0,
+      "queue_vehicle_seconds": 0.5,
+      "new_stop_events": 5.0
+    }
+  },
+  "learning": {
+    "algorithm": "dqn",
+    "hidden_layers": [256, 256],
+    "learning_rate": 0.0001,
+    "discount_per_decision": 0.99,
+    "replay_capacity": 100000,
+    "batch_size": 64,
+    "warmup_decisions": 10000,
+    "target_update_decisions": 1000,
+    "exploration_initial": 1.0,
+    "exploration_final": 0.05,
+    "exploration_decay_decisions": 200000,
+    "training_episodes_per_model_seed": 300,
+    "validation_every_episodes": 20,
+    "model_selection": "lowest_validation_mean_time_loss_with_unfinished_vehicle_check"
+  },
+  "experiments": {
+    "controllers": ["fixed_time", "actuated", "rl_full_trajectory"],
+    "ablations": ["rl_near_stop_30m"],
+    "optional_experiments": ["position_speed_noise"],
+    "training_demand_seeds": {"start": 0, "count": 100},
+    "validation_demand_seeds": {"start": 1000, "count": 5},
+    "test_demand_seeds": {"start": 2000, "count": 20},
+    "training_model_seeds": [0, 1, 2],
+    "paired_test_demand": true,
+    "primary_comparison_metric": "mean_time_loss_s_per_vehicle",
+    "secondary_metrics": ["mean_queue_vehicles", "max_queue_vehicles", "mean_stops_per_vehicle", "mean_travel_time_s_per_vehicle", "throughput_vehicles", "unfinished_vehicles"]
+  },
+  "outputs": {
+    "raw_root": "results/raw",
+    "summary_root": "results/summary",
+    "figure_root": "results/figures",
+    "metadata_file": "run_metadata.json",
+    "trip_file": "trips.csv",
+    "interval_file": "intervals.csv",
+    "phase_file": "phases.csv",
+    "trajectory_sample_file": "trajectories.csv"
+  }
+}

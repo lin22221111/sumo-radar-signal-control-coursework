@@ -1,0 +1,24 @@
+# Local SUMO installers and platform-specific binaries. Install SUMO from
+# PyPI or use the Ubuntu installer instead of committing the 148 MB wheel.
+.tools/
+
+# Generated experiment outputs and local previews.
+results/
+tmp_figs/
+*.pt
+*.pth
+*.ckpt
+*.log
+
+# Local packaging and Python/editor caches.
+*.tar.gz
+__pycache__/
+*.pyc
+scenario/*.tripinfo.xml
+scenario/intersection.auto.net.xml
+.idea/
+sumo_summary.xml
+
+# The Overleaf source and paper figures are useful; this duplicate archive is
+# only a local transfer artifact.
+overleaf_paper/*.zip

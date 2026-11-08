@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<connections>
+  <connection from="E_in" to="N_out" fromLane="0" toLane="0" tl="J" />
+  <connection from="E_in" to="W_out" fromLane="1" toLane="0" tl="J" />
+  <connection from="E_in" to="S_out" fromLane="2" toLane="1" tl="J" />
+  <connection from="W_in" to="S_out" fromLane="0" toLane="0" tl="J" />
+  <connection from="W_in" to="E_out" fromLane="1" toLane="0" tl="J" />
+  <connection from="W_in" to="N_out" fromLane="2" toLane="1" tl="J" />
+  <connection from="N_in" to="W_out" fromLane="0" toLane="0" tl="J" />
+  <connection from="N_in" to="S_out" fromLane="1" toLane="0" tl="J" />
+  <connection from="N_in" to="E_out" fromLane="2" toLane="1" tl="J" />
+  <connection from="S_in" to="E_out" fromLane="0" toLane="0" tl="J" />
+  <connection from="S_in" to="N_out" fromLane="1" toLane="0" tl="J" />
+  <connection from="S_in" to="W_out" fromLane="2" toLane="1" tl="J" />
+</connections>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<routes>
+  <vType id="passenger" vClass="passenger" accel="2.6" decel="4.5" sigma="0.5" length="5" minGap="2.5" maxSpeed="13.89" />
+  <vehicle id="E_left" type="passenger" depart="5" departLane="2" departSpeed="max">
+    <route edges="E_in S_out" />
+  </vehicle>
+  <vehicle id="E_through" type="passenger" depart="10" departLane="1" departSpeed="max">
+    <route edges="E_in W_out" />
+  </vehicle>
+  <vehicle id="E_right" type="passenger" depart="15" departLane="0" departSpeed="max">
+    <route edges="E_in N_out" />
+  </vehicle>
+  <vehicle id="W_left" type="passenger" depart="20" departLane="2" departSpeed="max">
+    <route edges="W_in N_out" />
+  </vehicle>
+  <vehicle id="W_through" type="passenger" depart="25" departLane="1" departSpeed="max">
+    <route edges="W_in E_out" />
+  </vehicle>
+  <vehicle id="W_right" type="passenger" depart="30" departLane="0" departSpeed="max">
+    <route edges="W_in S_out" />
+  </vehicle>
+  <vehicle id="N_left" type="passenger" depart="35" departLane="2" departSpeed="max">
+    <route edges="N_in E_out" />
+  </vehicle>
+  <vehicle id="N_through" type="passenger" depart="40" departLane="1" departSpeed="max">
+    <route edges="N_in S_out" />
+  </vehicle>
+  <vehicle id="N_right" type="passenger" depart="45" departLane="0" departSpeed="max">
+    <route edges="N_in W_out" />
+  </vehicle>
+  <vehicle id="S_left" type="passenger" depart="50" departLane="2" departSpeed="max">
+    <route edges="S_in W_out" />
+  </vehicle>
+  <vehicle id="S_through" type="passenger" depart="55" departLane="1" departSpeed="max">
+    <route edges="S_in N_out" />
+  </vehicle>
+  <vehicle id="S_right" type="passenger" depart="60" departLane="0" departSpeed="max">
+    <route edges="S_in E_out" />
+  </vehicle>
+</routes>
